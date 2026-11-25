@@ -3,6 +3,7 @@ import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/user_settings.dart';
 import 'package:southsea_cinema/widgets/reusable_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:southsea_cinema/widgets/nav_drawer.dart';
 
 const String prefName = 'user_name';
 const String prefAddress = 'user_address';
@@ -122,6 +123,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: const Text(appTitle, style: cinemaHeaderStyle),
       ),
+      drawer: const NavDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(

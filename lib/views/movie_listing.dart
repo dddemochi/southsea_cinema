@@ -103,35 +103,37 @@ class _TicketDropdownState extends State<TicketDropdown> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          const SizedBox(width: 20),
-          DropdownMenu<int>(
-            initialSelection: 1,
-            textStyle: const TextStyle(color: Colors.black),
-            inputDecorationTheme: const InputDecorationTheme(
-              filled: true,
-              fillColor: cinemaFontWhite,
-            ),
-            onSelected: (int? value) {
-              if (value != null) {
-                setState(() {
-                  _ticketQuantity = value;
-                });
-              }
-            },
-            dropdownMenuEntries: [
-              DropdownMenuEntry(value: 1, label: '1'),
-              DropdownMenuEntry(value: 2, label: '2'),
-              DropdownMenuEntry(value: 3, label: '3'),
-              DropdownMenuEntry(value: 4, label: '4'),
-              DropdownMenuEntry(value: 5, label: '5'),
-            ],
-          ),
-          const SizedBox(width: 20),
-          Text(
-            'Adult (${widget.cinema.formattedPrice})',
-          ),
-        ]),
+        Wrap(
+            spacing: 20,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              DropdownMenu<int>(
+                initialSelection: 1,
+                textStyle: const TextStyle(color: Colors.black),
+                inputDecorationTheme: const InputDecorationTheme(
+                  filled: true,
+                  fillColor: cinemaFontWhite,
+                ),
+                onSelected: (int? value) {
+                  if (value != null) {
+                    setState(() {
+                      _ticketQuantity = value;
+                    });
+                  }
+                },
+                dropdownMenuEntries: [
+                  DropdownMenuEntry(value: 1, label: '1'),
+                  DropdownMenuEntry(value: 2, label: '2'),
+                  DropdownMenuEntry(value: 3, label: '3'),
+                  DropdownMenuEntry(value: 4, label: '4'),
+                  DropdownMenuEntry(value: 5, label: '5'),
+                ],
+              ),
+              Text(
+                'Adult (${widget.cinema.formattedPrice})',
+              ),
+            ]),
         const SizedBox(height: 30),
         LayoutBuilder(builder: (context, constraints) {
           if (constraints.maxWidth < 600) {
@@ -141,14 +143,7 @@ class _TicketDropdownState extends State<TicketDropdown> {
                 const SizedBox(height: 20),
                 ReusableButton(
                   text: 'Add to order',
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                            '$_ticketQuantity tickets were added to order'),
-                      ),
-                    );
-                  },
+                  onPressed: _addToOrder,
                 ),
               ],
             );
