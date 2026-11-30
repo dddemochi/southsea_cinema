@@ -38,7 +38,7 @@ class CinemaDatabase {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS orders (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        order_number INTEGER NOT NULL,
+        booking_number INTEGER NOT NULL,
         summary TEXT NOT NULL,
         total REAL NOT NULL,
         date TEXT NOT NULL
@@ -49,24 +49,25 @@ class CinemaDatabase {
   Future<void> _createDB(Database db, int version) async {
     await createTables(db, version);
 
-    await db.insert('Booking', <String, Object?>{
+    await db.insert('orders', <String, Object?>{
       'booking_number': 1003,
       'summary': '2 x Sakuran',
       'total': 13.00,
       'date': '18/04/2026 12:45',
     });
     await db.insert('orders', <String, Object?>{
-      'order_number': 1002,
+      'booking_number': 1002,
       'summary': '1 x Princess mononoke',
       'total': 6.50,
       'date': '02/03/2026 18:10',
     });
-    await db.insert('Booking', <String, Object?>{
+    await db.insert('orders', <String, Object?>{
       'booking_number': 1001,
       'summary': '3 x Sprited Away',
       'total': 22.50,
       'date': '11/01/2026 13:02',
-    });}
+    });
+  }
 
   Future<int> insertOrder(Booking order) async {
     final Database db = await database;
@@ -78,7 +79,7 @@ class CinemaDatabase {
     final Database db = await database;
     final List<Map<String, Object?>> records = await db.query(
       'orders',
-      orderBy: 'order_number DESC',
+      orderBy: 'booking_number DESC',
     );
 
     final List<Booking> orders = [];
@@ -87,7 +88,7 @@ class CinemaDatabase {
     }
     return orders;
   }
-
+  
   Future<int> getNextOrderNumber() async {
     final Database db = await database;
     final List<Map<String, Object?>> records = await db.rawQuery(
@@ -105,7 +106,6 @@ class CinemaDatabase {
     final int currentMax = maxValue as int;
     return currentMax + 1;
   }
-  
   Future<void> close() async {
     final Database? cachedDatabase = _database;
     if (cachedDatabase != null) {

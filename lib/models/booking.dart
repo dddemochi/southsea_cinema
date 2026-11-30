@@ -15,7 +15,7 @@ class Booking {
 
   Map<String, Object?> toMap() {
     final Map<String, Object?> data = <String, Object?>{
-      'order_number': bookingNumber,
+      'booking_number': bookingNumber,
       'summary': summary,
       'total': total,
       'date': date,
