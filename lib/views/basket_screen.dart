@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/database/cinemadatabase.dart';
+import 'package:southsea_cinema/models/booking.dart';
 import 'package:southsea_cinema/models/cart_item.dart';
 import 'package:southsea_cinema/repositories/cart_repository.dart';
-import 'package:southsea_cinema/widgets/reusable_button.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
+import 'package:southsea_cinema/widgets/reusable_button.dart';
 
 class BasketScreen extends StatefulWidget {
   const BasketScreen({super.key});
@@ -16,12 +18,111 @@ class BasketScreen extends StatefulWidget {
 
 class _BasketScreenState extends State<BasketScreen> {
   String _confirmationMessage = '';
+  List<Booking> _bookings = [];
+  bool _loading = true;
+  String _errorMessage = '';
 
-    void _clearBasket(CartRepository cart) {
+  @override
+  void initState() {
+    super.initState();
+    _loadBookings();
+  }
+
+  Future<void> _loadBookings() async {
+    try {
+      final List<Booking> bookings =
+          await CinemaDatabase.instance.getAllOrders();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _bookings = bookings;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _errorMessage = 'Could not load bookings: $error';
+        _loading = false;
+      });
+    }
+  }
+
+  Widget _buildBookingCard(Booking booking) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Booking #${booking.bookingNumber}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text('£${booking.total.toStringAsFixed(2)}'),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(booking.summary),
+            const SizedBox(height: 4),
+            Text(
+              booking.date,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _clearBasket(CartRepository cart) {
     setState(() {
       cart.clear();
-     _confirmationMessage = '';
+      _confirmationMessage = '';
     });
+  }
+
+  Future<void> _checkout(CartRepository cart) async {
+    final List<CartItem> items = cart.getItems();
+    if (items.isEmpty) {
+      return;
+    }
+
+    try {
+      final CinemaDatabase database = CinemaDatabase.instance;
+      final int bookingNumber = await database.getNextOrderNumber();
+      final Booking booking = Booking(
+        bookingNumber: bookingNumber,
+        summary: items
+            .map((CartItem item) => '${item.quantity} x ${item.movie.name}')
+            .join(', '),
+        total: cart.getTotalDue(),
+        date: DateTime.now().toIso8601String(),
+      );
+      await database.insertOrder(booking);
+
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        cart.clear();
+        _confirmationMessage = 'Booking #$bookingNumber confirmed';
+      });
+      await _loadBookings();
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _confirmationMessage = 'Could not save booking: $error';
+      });
+    }
   }
 
   Widget _buildEmptyState() {
@@ -118,16 +219,11 @@ class _BasketScreenState extends State<BasketScreen> {
         width: double.infinity,
         child: ReusableButton(
           text: 'Checkout',
-          onPressed: () {
-            setState(() {
-              cart.clear();
-              _confirmationMessage = 'Thanks, your order is on its way';
-            });
-          },
+          onPressed: () => _checkout(cart),
         ),
       ),
     );
-     children.add(const SizedBox(height: 12));
+    children.add(const SizedBox(height: 12));
     children.add(
       SizedBox(
         width: double.infinity,
@@ -184,14 +280,49 @@ class _BasketScreenState extends State<BasketScreen> {
       content = _buildBasketList(cart, items);
     }
 
+    final Widget bookingsBody;
+    if (_loading) {
+      bookingsBody = const Center(child: CircularProgressIndicator());
+    } else if (_errorMessage.isNotEmpty) {
+      bookingsBody = Center(child: Text(_errorMessage));
+    } else if (_bookings.isEmpty) {
+      bookingsBody = const Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 32.0),
+          child: Text(
+            'No bookings yet',
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+        ),
+      );
+    } else {
+      bookingsBody = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _bookings.map(_buildBookingCard).toList(),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text(appTitle, style: cinemaHeaderStyle),
+        title: const Text('Basket'),
       ),
       drawer: const NavDrawer(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: content,
+      body: Container(
+        width: double.infinity,
+        color: cinemaBackground,
+        padding: const EdgeInsets.all(20),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 24),
+              const Text('Your bookings', style: cinemaHeaderStyle),
+              const SizedBox(height: 8),
+              bookingsBody,
+            ],
+          ),
+        ),
       ),
     );
   }

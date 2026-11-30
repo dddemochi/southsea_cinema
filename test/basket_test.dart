@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:southsea_cinema/database/cinemadatabase.dart';
+import 'package:southsea_cinema/models/booking.dart';
 import 'package:southsea_cinema/models/cart_item.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/repositories/cart_repository.dart';
 import 'package:southsea_cinema/views/basket_screen.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 final Movie testMovie = Movie(
   name: 'Test Movie',
@@ -20,17 +23,53 @@ final Movie testMovie = Movie(
 );
 
 void main() {
-  setUp(() {
+  late Database testDatabase;
+
+  setUp(() async {
+    sqfliteFfiInit();
+    testDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: CinemaDatabase.instance.createTables,
+      ),
+    );
+    CinemaDatabase.instance.setDatabase(testDatabase);
     CartRepository.instance.clear();
+  });
+
+  tearDown(() async {
+    await CinemaDatabase.instance.close();
   });
 
   testWidgets('BasketScreen shows the empty message when there are no items', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+    await tester.pumpAndSettle();
 
     expect(find.text('Your basket is empty'), findsOneWidget);
+    expect(find.text('No bookings yet'), findsOneWidget);
     expect(find.text('Checkout'), findsNothing);
+  });
+
+  testWidgets('BasketScreen displays a saved booking', (
+    WidgetTester tester,
+  ) async {
+    const Booking booking = Booking(
+      bookingNumber: 1042,
+      summary: '2 x Spirited Away',
+      total: 15.0,
+      date: '30/11/2026 19:00',
+    );
+    await CinemaDatabase.instance.insertOrder(booking);
+
+    await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Booking #1042'), findsOneWidget);
+    expect(find.text('2 x Spirited Away'), findsOneWidget);
+    expect(find.text('£15.00'), findsOneWidget);
   });
 
   testWidgets('BasketScreen shows the items, totals and checkout button', (
@@ -61,18 +100,43 @@ void main() {
     expect(CartRepository.instance.getItems(), isEmpty);
   });
 
-  testWidgets('Checkout clears the basket and shows a confirmation', (
+  testWidgets('Checkout saves a booking before clearing the basket', (
     WidgetTester tester,
   ) async {
     CartRepository.instance.addItem(CartItem(movie: testMovie, quantity: 1));
 
     await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
     await tester.tap(find.text('Checkout'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Thanks, your order is on its way'), findsOneWidget);
+    expect(find.text('Booking #1001 confirmed'), findsOneWidget);
     expect(find.text('Your basket is empty'), findsOneWidget);
     expect(CartRepository.instance.getItems(), isEmpty);
+    final List<Booking> bookings = await CinemaDatabase.instance.getAllOrders();
+    expect(bookings, hasLength(1));
+    expect(bookings.single.bookingNumber, 1001);
+    expect(bookings.single.summary, '1 x Test Movie');
+    expect(bookings.single.total, 10.0);
+  });
+
+  testWidgets('Failed checkout keeps the basket items', (
+    WidgetTester tester,
+  ) async {
+    await testDatabase.execute(
+      "CREATE TRIGGER reject_booking BEFORE INSERT ON orders "
+      "BEGIN SELECT RAISE(ABORT, 'simulated insert failure'); END",
+    );
+    CartRepository.instance.addItem(CartItem(movie: testMovie, quantity: 1));
+
+    await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Checkout'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Could not save booking:'), findsOneWidget);
+    expect(find.text('1 x Test Movie'), findsOneWidget);
+    expect(CartRepository.instance.getItems(), hasLength(1));
+    expect(await CinemaDatabase.instance.getAllOrders(), isEmpty);
   });
 
   testWidgets('Mobile Add to order adds tickets to the basket', (
