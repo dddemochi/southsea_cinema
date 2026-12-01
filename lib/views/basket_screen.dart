@@ -73,7 +73,9 @@ class _BasketScreenState extends State<BasketScreen> {
             const SizedBox(height: 4),
             Text(
               booking.date,
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
+                  ),
             ),
           ],
         ),
@@ -126,12 +128,15 @@ class _BasketScreenState extends State<BasketScreen> {
   }
 
   Widget _buildEmptyState() {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 32.0),
+        padding: const EdgeInsets.symmetric(vertical: 32.0),
         child: Text(
           'Your basket is empty',
-          style: TextStyle(fontSize: 16, color: Colors.grey),
+          style: TextStyle(
+            fontSize: 16,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );
@@ -169,12 +174,20 @@ class _BasketScreenState extends State<BasketScreen> {
     );
   }
 
-  Widget _buildTotalRow(String label, String value, {bool emphasise = false}) {
+  Widget _buildTotalRow(
+    BuildContext context,
+    String label,
+    String value, {
+    bool emphasise = false,
+  }) {
     final TextStyle style;
     if (emphasise) {
       style = const TextStyle(fontWeight: FontWeight.bold, fontSize: 16);
     } else {
-      style = const TextStyle(color: cinemaFontWhite, fontSize: 16);
+      style = TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
+        fontSize: 16,
+      );
     }
 
     return Padding(
@@ -203,12 +216,14 @@ class _BasketScreenState extends State<BasketScreen> {
     children.add(const SizedBox(height: 24));
     children.add(
       _buildTotalRow(
+        context,
         'Items subtotal',
         '£${cart.getSubtotal().toStringAsFixed(2)}',
       ),
     );
     children.add(
       _buildTotalRow(
+        context,
         'Total to pay',
         '£${cart.getTotalDue().toStringAsFixed(2)}',
         emphasise: true,
@@ -229,7 +244,9 @@ class _BasketScreenState extends State<BasketScreen> {
       SizedBox(
         width: double.infinity,
         child: OutlinedButton(
-          style: OutlinedButton.styleFrom(foregroundColor: cinemaFontWhite),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.primary,
+          ),
           onPressed: () {
             _clearBasket(cart);
           },
@@ -287,12 +304,15 @@ class _BasketScreenState extends State<BasketScreen> {
     } else if (_errorMessage.isNotEmpty) {
       bookingsBody = Center(child: Text(_errorMessage));
     } else if (_bookings.isEmpty) {
-      bookingsBody = const Center(
+      bookingsBody = Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 32.0),
+          padding: const EdgeInsets.symmetric(vertical: 32.0),
           child: Text(
             'No bookings yet',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
+            style: TextStyle(
+              fontSize: 16,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       );
@@ -310,7 +330,7 @@ class _BasketScreenState extends State<BasketScreen> {
       drawer: const NavDrawer(),
       body: Container(
         width: double.infinity,
-        color: cinemaBackground,
+        color: Theme.of(context).scaffoldBackgroundColor,
         padding: const EdgeInsets.all(20),
         child: SingleChildScrollView(
           child: Column(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/models/movie.dart';
-import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
 import 'package:southsea_cinema/widgets/reusable_button.dart';
 
@@ -12,7 +11,7 @@ class Cinemacard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: cinemaBackground,
+      color: Theme.of(context).scaffoldBackgroundColor,
       margin: const EdgeInsets.symmetric(vertical: 0, horizontal: 4.0),
       child: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -46,17 +45,16 @@ class Cinemacard extends StatelessWidget {
                     children: [
                       Text(
                         cinema.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: cinemaBrand,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         cinema.description,
-                        style: const TextStyle(
-                            color: cinemaFontWhite, fontSize: 16),
+                        style: const TextStyle(fontSize: 16),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -64,14 +62,12 @@ class Cinemacard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: cinemaFontWhite,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         cinema.time,
-                        style: const TextStyle(
-                            color: cinemaFontWhite, fontSize: 14),
+                        style: const TextStyle(fontSize: 14),
                       ),
                     ],
                   ),

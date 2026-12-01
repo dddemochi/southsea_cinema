@@ -21,7 +21,7 @@ class MovieListing extends StatelessWidget {
         drawer: const NavDrawer(),
         body: Container(
           width: double.infinity,
-          color: cinemaBackground,
+          color: Theme.of(context).scaffoldBackgroundColor,
           padding: const EdgeInsets.all(20),
           child: SingleChildScrollView(
             child: Column(
@@ -31,7 +31,7 @@ class MovieListing extends StatelessWidget {
                 Text(
                   cinema.name,
                   style: TextStyle(
-                      color: cinemaBrand,
+                      color: Theme.of(context).colorScheme.primary,
                       fontSize: 18,
                       fontWeight: FontWeight.bold),
                 ),
@@ -43,16 +43,17 @@ class MovieListing extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
                 const SizedBox(height: 20),
-                Text(cinema.description,
-                    style: TextStyle(color: cinemaFontWhite, fontSize: 18)),
+                Text(
+                  cinema.description,
+                  style: const TextStyle(fontSize: 18),
+                ),
                 const SizedBox(height: 20),
                 Text(
                   cinema.location,
-                  style: TextStyle(color: cinemaFontWhite, fontSize: 16),
+                  style: const TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 10),
-                Text(cinema.time,
-                    style: TextStyle(color: cinemaFontWhite, fontSize: 16)),
+                Text(cinema.time, style: const TextStyle(fontSize: 16)),
                 const SizedBox(height: 40),
                 Text(
                     'Please note that Discounts / Membership benefits will be applied after you have selected your tickets'),
@@ -110,10 +111,12 @@ class _TicketDropdownState extends State<TicketDropdown> {
             children: [
               DropdownMenu<int>(
                 initialSelection: 1,
-                textStyle: const TextStyle(color: Colors.black),
-                inputDecorationTheme: const InputDecorationTheme(
+                textStyle: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                inputDecorationTheme: InputDecorationTheme(
                   filled: true,
-                  fillColor: cinemaFontWhite,
+                  fillColor: Theme.of(context).colorScheme.surface,
                 ),
                 onSelected: (int? value) {
                   if (value != null) {

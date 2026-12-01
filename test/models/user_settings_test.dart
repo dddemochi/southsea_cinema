@@ -6,6 +6,8 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:southsea_cinema/views/settings_screen.dart';
 
+Future<void> _ignoreThemeModeChange(ThemeMode mode) async {}
+
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
@@ -23,26 +25,38 @@ void main() {
       prefNewsletter: true,
     });
 
-    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsScreen(onThemeModeChanged: _ignoreThemeModeChange),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Dimitri Gallardo'), findsOneWidget);
     expect(find.text('commercial road, Portsmouth'), findsOneWidget);
     expect(find.text('dimitri@example.com'), findsOneWidget);
-    final Switch switchWidget = tester.widget<Switch>(find.byType(Switch));
+    final Switch switchWidget = tester.widget<Switch>(
+      find.byKey(const ValueKey<String>('newsletter-toggle')),
+    );
     expect(switchWidget.value, isTrue);
   });
 
   testWidgets('Toggling switch and saving settings updates state', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsScreen(onThemeModeChanged: _ignoreThemeModeChange),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final Finder nameField = find.byType(TextField).at(0);
     final Finder addressField = find.byType(TextField).at(1);
     final Finder emailField = find.byType(TextField).at(2);
-    final Finder newsletterSwitch = find.byType(Switch);
+    final Finder newsletterSwitch = find.byKey(
+      const ValueKey<String>('newsletter-toggle'),
+    );
     final Finder saveButton = find.text('Save Settings');
 
     await tester.enterText(nameField, 'Gerald Vernon-Jackson');
@@ -77,7 +91,11 @@ void main() {
 
     // Remove and recreate the screen to verify the saved profile is loaded again
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsScreen(onThemeModeChanged: _ignoreThemeModeChange),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Gerald Vernon-Jackson'), findsOneWidget);
@@ -86,7 +104,9 @@ void main() {
       find.text('gerald.vernon-jackson@portsmouthcc.gov.uk'),
       findsOneWidget,
     );
-    final Switch reopenedSwitch = tester.widget<Switch>(find.byType(Switch));
+    final Switch reopenedSwitch = tester.widget<Switch>(
+      find.byKey(const ValueKey<String>('newsletter-toggle')),
+    );
     expect(reopenedSwitch.value, isTrue);
   });
 

@@ -11,7 +11,14 @@ const String prefEmail = 'user_email';
 const String prefNewsletter = 'user_newsletter';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final Future<void> Function(ThemeMode) onThemeModeChanged;
+  final String initialThemePreferenceError;
+
+  const SettingsScreen({
+    super.key,
+    required this.onThemeModeChanged,
+    this.initialThemePreferenceError = '',
+  });
 
   @override
   State<SettingsScreen> createState() {
@@ -25,6 +32,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _emailController;
   bool _receiveNewsletter = false;
   String _confirmationMessage = '';
+  String _themePreferenceErrorMessage = '';
+
+  Future<void> _changeThemeMode(bool useLightMode) async {
+    setState(() {
+      _themePreferenceErrorMessage = '';
+    });
+
+    try {
+      await widget.onThemeModeChanged(
+        useLightMode ? ThemeMode.light : ThemeMode.dark,
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _themePreferenceErrorMessage =
+            'Could not save theme preference: $error';
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -32,6 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _nameController = TextEditingController();
     _addressController = TextEditingController();
     _emailController = TextEditingController();
+    _themePreferenceErrorMessage = widget.initialThemePreferenceError;
     _loadSettings();
   }
 
@@ -129,6 +158,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SwitchListTile(
+              key: const ValueKey<String>('light-mode-toggle'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Light mode'),
+              subtitle: const Text('Use a light color theme'),
+              value: Theme.of(context).brightness == Brightness.light,
+              onChanged: _changeThemeMode,
+            ),
+            if (_themePreferenceErrorMessage.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  _themePreferenceErrorMessage,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
             const Text(
               'Customer Profile',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -172,6 +217,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Switch(
+                  key: const ValueKey<String>('newsletter-toggle'),
                   value: _receiveNewsletter,
                   onChanged: (bool value) {
                     setState(() {
