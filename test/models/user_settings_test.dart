@@ -17,11 +17,11 @@ void main() {
   ) async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.withData(<String, Object>{
-          prefName: 'Dimitri Gallardo',
-          prefAddress: 'commercial road, Portsmouth',
-          prefEmail: 'dimitri@example.com',
-          prefNewsletter: true,
-        });
+      prefName: 'Dimitri Gallardo',
+      prefAddress: 'commercial road, Portsmouth',
+      prefEmail: 'dimitri@example.com',
+      prefNewsletter: true,
+    });
 
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     await tester.pumpAndSettle();

@@ -88,7 +88,7 @@ class CinemaDatabase {
     }
     return orders;
   }
-  
+
   Future<int> getNextOrderNumber() async {
     final Database db = await database;
     final List<Map<String, Object?>> records = await db.rawQuery(
@@ -106,6 +106,7 @@ class CinemaDatabase {
     final int currentMax = maxValue as int;
     return currentMax + 1;
   }
+
   Future<void> close() async {
     final Database? cachedDatabase = _database;
     if (cachedDatabase != null) {
@@ -113,5 +114,4 @@ class CinemaDatabase {
       _database = null;
     }
   }
-  }
-
+}

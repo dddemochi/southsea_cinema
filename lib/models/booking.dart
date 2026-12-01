@@ -34,14 +34,12 @@ class Booking {
     final double total = totalNumber.toDouble();
     final String date = map['date'] as String;
 
-      return Booking(
+    return Booking(
       id: map['id'] as int?,
       bookingNumber: bookingNumber,
       summary: summary,
       total: total,
       date: date,
     );
-
   }
-  
 }
