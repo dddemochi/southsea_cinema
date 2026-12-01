@@ -156,6 +156,7 @@ class _BasketScreenState extends State<BasketScreen> {
             ),
           ),
           IconButton(
+            key: ValueKey<String>('delete-${item.movie.id}-$index'),
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             onPressed: () {
               setState(() {
