@@ -66,6 +66,8 @@ class _HomeViewState extends State<HomeView> {
           title: const Text(
             appTitle,
             style: cinemaHeaderStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
         drawer: const NavDrawer(),

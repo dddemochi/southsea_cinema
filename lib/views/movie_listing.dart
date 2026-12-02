@@ -16,7 +16,12 @@ class MovieListing extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: const Text(appTitle),
+          title: const Text(
+            appTitle,
+            style: cinemaHeaderStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         drawer: const NavDrawer(),
         body: Container(

@@ -46,17 +46,5 @@
     "description": "Prince Ashitaka is cursed by a demon and travels west to find a cure, where he is caught between the forest gods and the people of Iron Town.",
     "price": 6.5,
     "agerating": "(12)"
-  },
-  {
-    "id": "4",
-    "name": "Nonexistent Movie",
-    "location": "Southsea Cinema, UK",
-    "quantity": "Quantity of tickets you would like to buy keep in mind the maximum is 5",
-    "capacity": 50,
-    "time": "Saturday 21 November 2026 21:00",
-    "imagepath": "assets/images/nonexistent.jpg",
-    "description": "This screening is not on our real programme and its poster is missing.",
-    "price": 0.0,
-    "agerating": "(12)"
   }
 ]
